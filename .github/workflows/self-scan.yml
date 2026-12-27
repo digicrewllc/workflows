@@ -1,0 +1,22 @@
+# Runs this repository's own security scan through the reusable workflow, so a
+# change to it is exercised before callers pin the new commit.
+name: Security scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 11 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    uses: ./.github/workflows/security-scan.yml
